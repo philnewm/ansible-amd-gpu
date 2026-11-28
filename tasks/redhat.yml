@@ -33,10 +33,11 @@
   become: true
   vars:
     major: "{{ rocm_major }}"
+    rocm_10: "{{ rocm_major >= 10 }}"
     os_fam: "{{ ansible_facts.os_family | lower }}"
   ansible.builtin.yum_repository:
-    name: rocm{{ amd_gpu_rocm_version }}
-    description: "ROCm {{ amd_gpu_rocm_version }}"
+    name: "{{ rocm_10 | ternary('amdrocm-stable', 'rocm-' ~ amd_gpu_rocm_version) }}"
+    description: "{{ rocm_10 | ternary('AMD ROCm', 'ROCm ' ~ amd_gpu_rocm_version) }}"
     baseurl: "{{ amd_gpu_rocm_repo[major][os_fam].baseurl }}"
     enabled: true
     gpgcheck: true
